@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADMIN PANEL - MOUL FIX</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+  color:#fff;
+  padding:20px;
+}
+
+h1{
+  text-align:center;
+  text-shadow:0 0 10px #00fff7;
+}
+
+.stats{
+  display:flex;
+  gap:20px;
+  justify-content:center;
+  flex-wrap:wrap;
+  margin:20px 0;
+}
+
+.stat{
+  background:rgba(0,0,0,.6);
+  border:2px solid #00fff7;
+  border-radius:15px;
+  padding:20px;
+  width:200px;
+  text-align:center;
+  box-shadow:0 0 15px #00fff7;
+}
+
+.controls{
+  text-align:center;
+  margin:30px 0;
+}
+
+.controls input{
+  padding:10px;
+  width:220px;
+  border-radius:10px;
+  border:none;
+  margin:5px;
+}
+
+.controls button{
+  padding:10px 15px;
+  border:none;
+  border-radius:10px;
+  font-weight:bold;
+  background:#00fff7;
+  cursor:pointer;
+  margin:5px;
+}
+
+.controls button:hover{
+  background:#00bfbf;
+}
+
+.users{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:20px;
+}
+
+.card{
+  background:rgba(0,0,0,.6);
+  border:2px solid #00fff7;
+  border-radius:15px;
+  padding:15px;
+  box-shadow:0 0 15px #00fff7;
+}
+
+.card span{
+  display:block;
+  margin:5px 0;
+}
+
+.card button{
+  width:100%;
+  margin-top:10px;
+  padding:8px;
+  border:none;
+  border-radius:10px;
+  background:#ff004f;
+  color:#fff;
+  cursor:pointer;
+}
+
+.card button:hover{
+  background:#ff336f;
+}
+
+footer{
+  text-align:center;
+  margin-top:40px;
+  color:#aaa;
+}
+
+/* 📱 Responsive */
+@media(max-width:768px){
+  .stat{width:90%;}
+}
+</style>
+</head>
+
+<body>
+
+<h1>🔥 لوحة تحكم ADMIN</h1>
+
+<!-- إحصائيات -->
+<div class="stats">
+  <div class="stat">
+    <h2 id="totalUsers">0</h2>
+    <p>عدد المستخدمين</p>
+  </div>
+  <div class="stat">
+    <h2 id="loggedUsers">0</h2>
+    <p>المستخدم الحالي</p>
+  </div>
+</div>
+
+<!-- أدوات -->
+<div class="controls">
+  <input type="text" id="search" placeholder="بحث بالإيميل">
+  <button onclick="searchUser()">بحث</button>
+  <button onclick="showAll()">عرض الكل</button>
+  <button onclick="clearAll()">مسح جميع المستخدمين</button>
+</div>
+
+<!-- المستخدمون -->
+<div class="users" id="users"></div>
+
+<footer>© 2025 MOUL FIX ADMIN</footer>
+
+<script>
+/* 🔐 حماية صفحة Admin */
+const adminKey = "admin123";
+if(prompt("كلمة سر Admin:") !== adminKey){
+  alert("دخول مرفوض");
+  location.href="index.html";
+}
+
+/* 📦 بيانات */
+let users = JSON.parse(localStorage.getItem("users")) || [];
+const logged = localStorage.getItem("logged");
+
+/* 🧮 إحصائيات */
+document.getElementById("totalUsers").innerText = users.length;
+document.getElementById("loggedUsers").innerText = logged || "لا أحد";
+
+/* 🖥️ عرض المستخدمين */
+function render(list){
+  const box = document.getElementById("users");
+  box.innerHTML = "";
+  if(list.length === 0){
+    box.innerHTML = "<p>لا يوجد مستخدمون</p>";
+    return;
+  }
+
+  list.forEach((u,i)=>{
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `
+      <span>👤 الاسم: ${u.name}</span>
+      <span>📧 Gmail: ${u.email}</span>
+      <span>🔑 Password: ${u.password}</span>
+      <span>🕒 التسجيل: ${u.date || "غير محدد"}</span>
+      <button onclick="deleteUser(${i})">حذف المستخدم</button>
+    `;
+    box.appendChild(div);
+  });
+}
+
+/* ❌ حذف مستخدم */
+function deleteUser(i){
+  if(confirm("حذف هذا المستخدم؟")){
+    users.splice(i,1);
+    localStorage.setItem("users",JSON.stringify(users));
+    update();
+  }
+}
+
+/* 🧹 مسح الكل */
+function clearAll(){
+  if(confirm("مسح جميع المستخدمين؟")){
+    localStorage.removeItem("users");
+    users=[];
+    update();
+  }
+}
+
+/* 🔍 بحث */
+function searchUser(){
+  const q = document.getElementById("search").value.trim();
+  render(users.filter(u=>u.email.includes(q)));
+}
+
+/* 👁️ عرض الكل */
+function showAll(){
+  render(users);
+}
+
+/* 🔄 تحديث */
+function update(){
+  document.getElementById("totalUsers").innerText = users.length;
+  render(users);
+}
+
+/* ⏱️ إضافة وقت التسجيل تلقائياً */
+users = users.map(u=>({...u, date:u.date || new Date().toLocaleString()}));
+localStorage.setItem("users",JSON.stringify(users));
+
+render(users);
+</script>
+
+</body>
+</html>
